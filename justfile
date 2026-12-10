@@ -18,7 +18,9 @@ generate-bindings:
 upload-signatures:
     cd ethereum/contracts && \
     forge build && \
-    cast upload-signature $(jq -r 'select(.metadata.settings.compilationTarget // {} | keys | any(startswith("src/"))) | input_filename' out/*.sol/*.json)
+    artifacts=$(jq -r 'select(.metadata.settings.compilationTarget // {} | keys | any(startswith("src/"))) | input_filename' out/*.sol/*.json) && \
+    test -n "$artifacts" && \
+    cast upload-signature $artifacts
 
 # smart contract tests
 # we only produce gas reports on active contracts

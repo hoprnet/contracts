@@ -15,10 +15,9 @@ on:
       - "justfile"
       - ".github/workflows/upload-signatures.yaml"
   workflow_dispatch:
+# No concurrency group: a pending run would be replaced by a newer one, which can drop a manual
+# upload for another branch. Uploads are idempotent, so overlapping runs are harmless.
 permissions: {}
-concurrency:
-  group: upload-signatures
-  cancel-in-progress: false
 jobs:
   upload:
     name: Upload signatures
