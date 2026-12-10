@@ -166,6 +166,14 @@ FOUNDRY_PROFILE=development NETWORK=jura-dev forge script --broadcast --slow \
    script/DeployAll.s.sol:DeployAllContractsScript
 ```
 
+### Signature upload
+
+The `Upload signatures` workflow uploads the function, error, and event signatures of all contracts in `src` to [4byte.sourcify.dev](https://4byte.sourcify.dev) whenever contract code changes on `main`. With them, tools like `cast decode-error` and `cast 4byte` decode HOPR reverts and calls without the ABI. After deploying from another branch, run the workflow manually or upload from your machine:
+
+```sh
+just upload-signatures
+```
+
 ### Manual contract verification
 
 If a contract is not automatically verified, use `forge verify-contract` directly:
