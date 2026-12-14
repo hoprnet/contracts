@@ -12,6 +12,16 @@ generate-bindings:
       --skip-build --skip-cargo-toml \
       --select '^(HoprAnnouncements|HoprAnnouncementsProxy|HoprAnnouncementsEvents|HoprCapabilityPermissions|HoprChannels|HoprChannelsEvents|HoprCrypto|HoprBoost|HoprToken|HoprLedger|HoprLedgerEvents|HoprMultisig|HoprNodeManagementModule|HoprNodeSafeRegistry|HoprNodeSafeRegistryEvents|HoprNodeStakeFactory|HoprNodeStakeFactoryEvents|HoprServiceRegistry|HoprServiceRegistryEvents|HoprTicketPriceOracle|HoprTicketPriceOracleEvents|HoprWinningProbabilityOracle|HoprWinningProbabilityOracleEvents|HoprNodeSafeMigration|HoprNodeSafeMigrationEvents|ERC677Mock)$'
 
+# upload the function, error, and event signatures of all contracts in `src` to
+# https://4byte.sourcify.dev, so that tools like `cast decode-error` decode them without an ABI.
+# The upload is idempotent: signatures that are already known are reported as duplicates.
+upload-signatures:
+    cd ethereum/contracts && \
+    forge build && \
+    artifacts=$(jq -r 'select(.metadata.settings.compilationTarget // {} | keys | any(startswith("src/"))) | input_filename' out/*.sol/*.json) && \
+    test -n "$artifacts" && \
+    cast upload-signature $artifacts
+
 # smart contract tests
 # we only produce gas reports on active contracts
 
