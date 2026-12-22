@@ -1,0 +1,44 @@
+# Uploads the function, error, and event signatures of the contracts to https://4byte.sourcify.dev,
+# so that tools like `cast decode-error` decode them without a custom ABI. Contracts are deployed
+# from main, so uploading on every contract change on main covers each deployment. Run it manually
+# after a deployment from another branch.
+name: Upload signatures
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ethereum/contracts/src/**"
+      - "ethereum/contracts/foundry.in.toml"
+      - "ethereum/contracts/remappings.txt"
+      - "vendor/solidity/**"
+      - "justfile"
+      - ".github/workflows/upload-signatures.yaml"
+  workflow_dispatch:
+# No concurrency group: a pending run would be replaced by a newer one, which can drop a manual
+# upload for another branch. Uploads are idempotent, so overlapping runs are harmless.
+permissions: {}
+jobs:
+  upload:
+    name: Upload signatures
+    runs-on: depot-ubuntu-24.04-4
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        with:
+          disable-sudo: true
+          egress-policy: audit
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Nix
+        uses: hoprnet/hopr-workflows/actions/setup-nix@061b4579c870b0fdc008f5ff07a3a500e4fede50 # setup-nix-v2.2.2
+        with:
+          cachix_cache_name: contracts
+          cachix_auth_token: "${{ secrets.CACHIX_AUTH_TOKEN }}"
+      - name: Upload signatures to Sourcify
+        run: nix develop -L -c just upload-signatures
